@@ -14,11 +14,11 @@ jobs:
       - name: Copy shop files to repository root
         run: |
           git clone --depth 1 https://github.com/RodrigoHonorio/RodrigoHonorio.github.io.git /tmp/source
-          cp /tmp/source/16-bits-shop/index.html /tmp/source/16-bits-shop/privacy.html /tmp/source/16-bits-shop/refund.html /tmp/source/16-bits-shop/shipping.html /tmp/source/16-bits-shop/terms.html .
-          sed -i 's|https://16bits.shop/16-bits-shop/|https://16bits.shop/|g; s|/16-bits-shop/|/|g' index.html privacy.html refund.html shipping.html terms.html
+          cp /tmp/source/16-bits-shop/*.html .
+          sed -i 's|https://16bits.shop/16-bits-shop/|https://16bits.shop/|g; s|/16-bits-shop/|/|g' *.html
           printf '16bits.shop\n' > CNAME
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html privacy.html refund.html shipping.html terms.html CNAME
+          git add *.html CNAME
           git diff --cached --quiet || git commit -m 'Copy 16 Bits shop to repository root'
           git push
