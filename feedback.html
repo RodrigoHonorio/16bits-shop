@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>How was your order? — 16 Bits Shop</title>
+    <meta name="description" content="Tell 16 Bits how your order went — happy, so-so or unhappy, in 10 seconds." />
+    <meta name="robots" content="noindex" />
+    <style>
+      *{box-sizing:border-box}
+      body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#141a33;
+        background:linear-gradient(180deg,#4fc3f7,#29abe2);min-height:100dvh;padding:1.2rem}
+      .card{max-width:560px;margin:2rem auto;background:#fff;border:4px solid #101838;
+        box-shadow:8px 8px 0 #101838;padding:1.4rem}
+      h1{font-size:1.5rem;margin:.2rem 0 .6rem}
+      p{font-weight:600;color:#4c5878}
+      label{display:block;font-weight:800;margin:.9rem 0 .3rem}
+      input,select{width:100%;padding:.7rem;border:3px solid #101838;font:inherit;background:#fff}
+      .ratings{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
+      .ratings label{display:inline-flex;align-items:center;gap:.4rem;border:3px solid #101838;
+        padding:.6rem .9rem;margin:0;cursor:pointer;background:#eaf7ff;min-height:44px}
+      button{margin-top:1.2rem;background:#ffd91a;color:#101838;border:3px solid #101838;
+        box-shadow:4px 4px 0 #101838;padding:.8rem 1.4rem;font:inherit;font-weight:900;cursor:pointer;min-height:48px}
+      button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #101838}
+      #fuMsg{font-weight:800}
+      a{color:#101838}
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>How was your order?</h1>
+      <p>Already received your parcel? Tell us in 10 seconds — it helps our little shop a lot. 💙</p>
+      <form id="followUpForm">
+        <label for="fuNumber">Order number</label>
+        <input id="fuNumber" type="text" placeholder="e.g. 16B-0001" required />
+        <label for="fuEmail">Email used for the order</label>
+        <input id="fuEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <label>How do you feel about your order?</label>
+        <div class="ratings">
+          <label><input type="radio" name="fuRating" value="feliz" required /> 😊 Happy</label>
+          <label><input type="radio" name="fuRating" value="mais_ou_menos" /> 😐 So-so</label>
+          <label><input type="radio" name="fuRating" value="nao_feliz" /> 😞 Unhappy</label>
+        </div>
+        <div id="fuProblemBox" hidden>
+          <label for="fuProblemType">What happened?</label>
+          <select id="fuProblemType">
+            <option value="nao_entregue">Not delivered</option>
+            <option value="endereco_errado">Delivered to the wrong address</option>
+            <option value="defeito">Faulty / wrong item / damaged</option>
+            <option value="outro">Took too long / something else</option>
+          </select>
+          <label for="fuDetail">Tell us a bit more</label>
+          <input id="fuDetail" type="text" placeholder="What went wrong?" />
+        </div>
+        <button type="submit">Send</button>
+        <p id="fuMsg" role="status" aria-live="polite"></p>
+      </form>
+      <p><a href="./">← Back to the 16 Bits shop</a></p>
+    </main>
+    <script>
+      (function () {
+        var API = 'https://goldfish-discuss-dosage.ngrok-free.dev/loja/api';
+        function el(id) { return document.getElementById(id); }
+        var order = new URLSearchParams(location.search).get('order');
+        if (order) el('fuNumber').value = order;
+        document.querySelectorAll('input[name="fuRating"]').forEach(function (r) {
+          r.addEventListener('change', function () {
+            el('fuProblemBox').hidden = (r.value === 'feliz' || !r.checked);
+          });
+        });
+        el('followUpForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var rating = document.querySelector('input[name="fuRating"]:checked');
+          if (!rating) { el('fuMsg').textContent = 'Please choose happy, so-so or unhappy.'; return; }
+          el('fuMsg').textContent = 'Sending…';
+          fetch(API + '/follow-up', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' },
+            body: JSON.stringify({
+              number: el('fuNumber').value, email: el('fuEmail').value,
+              rating: rating.value,
+              problemType: rating.value === 'feliz' ? '' : el('fuProblemType').value,
+              detail: rating.value === 'feliz' ? '' : el('fuDetail').value
+            })
+          }).then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (data) {
+              el('fuMsg').textContent = data.ok ? data.message
+                : (data.error || 'Something went wrong. Please try again.');
+            }).catch(function () {
+              el('fuMsg').textContent = 'We could not reach the shop just now. Please try again, or message us on Instagram @16bits.shop.';
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
