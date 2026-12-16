@@ -13,10 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Copy shop files to repository root
         run: |
-          base=https://raw.githubusercontent.com/RodrigoHonorio/RodrigoHonorio.github.io/main/16-bits-shop
-          for f in index.html privacy.html refund.html shipping.html terms.html; do
-            curl -fsSL "$base/$f" -o "$f"
-          done
+          git clone --depth 1 https://github.com/RodrigoHonorio/RodrigoHonorio.github.io.git /tmp/source
+          cp /tmp/source/16-bits-shop/index.html /tmp/source/16-bits-shop/privacy.html /tmp/source/16-bits-shop/refund.html /tmp/source/16-bits-shop/shipping.html /tmp/source/16-bits-shop/terms.html .
           sed -i 's|https://16bits.shop/16-bits-shop/|https://16bits.shop/|g; s|/16-bits-shop/|/|g' index.html privacy.html refund.html shipping.html terms.html
           printf '16bits.shop\n' > CNAME
           git config user.name 'github-actions[bot]'
