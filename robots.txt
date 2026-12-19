@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /reset-password.html
+Disallow: /verify-email.html
+
+Sitemap: https://16bits.shop/sitemap.xml
